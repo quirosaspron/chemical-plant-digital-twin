@@ -19,3 +19,6 @@ TEP data/
 
 # Generated files
 *.log
+
+# Downloaded reference papers
+papers/
