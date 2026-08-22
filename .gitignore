@@ -1,1 +1,21 @@
+# Python/Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
 
+# Large/local datasets
+TEP data/
+*.RData
+*.rds
+*.mat
+*.db
+*.sqlite*
+
+# Model checkpoints
+*.pt
+*.pth
+*.ckpt
+
+# Generated files
+*.log
