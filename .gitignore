@@ -19,3 +19,12 @@ TEP data/
 
 # Generated files
 *.log
+
+# Downloaded reference papers; keep only the bibliography in Git
+papers/
+!papers/
+papers/*
+!papers/references.md
+
+# Some whatsapp photos on mixtures used in the plant
+mezclas/
