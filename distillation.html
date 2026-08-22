@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Distillation Column: McCabe-Thiele Simulator</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #eff6ff;
+            --secondary: #475569;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            max-width: 800px;
+        }
+
+        h1 { margin: 0; color: var(--primary); }
+        p.subtitle { color: var(--secondary); margin-top: 5px; }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 250px;
+            gap: 20px;
+            max-width: 1400px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Controls Panel */
+        .panel {
+            padding: 15px;
+            background: var(--primary-light);
+            border-radius: 8px;
+            border: 1px solid #dbeafe;
+        }
+
+        .control-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+        .value-display { float: right; font-weight: normal; color: var(--primary); }
+
+        /* Canvas Area */
+        .canvas-container {
+            position: relative;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            height: 500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        canvas { box-shadow: inset 0 0 20px #f1f5f9; }
+
+        /* Column Visual & Stats */
+        .visual-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .stat-card.warning { border-left-color: var(--danger); }
+        
+        .stat-value { font-size: 1.5rem; font-weight: bold; }
+        .stat-label { font-size: 0.85rem; color: var(--secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Educational Tooltips */
+        .column-schematic {
+            flex-grow: 1;
+            background: #e2e8f0;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px;
+        }
+
+        .schematic-section {
+            background: #cbd5e1;
+            margin: 2px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: #475569;
+            transition: all 0.3s;
+        }
+
+        .schematic-section.active { background: var(--primary); color: white; }
+        .schematic-section.feed { background: var(--accent); color: white; font-weight: bold; }
+
+        /* Footer Info */
+        .info-section {
+            margin-top: 30px;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .info-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 1000px) {
+            .main-container { grid-template-columns: 1fr; }
+            .canvas-container { height: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>⚗️ Interactive Distillation Simulator</h1>
+        <p class="subtitle">McCabe-Thiele Method: Connecting Thermodynamics to Industrial Hardware</p>
+    </header>
+
+    <div class="main-container">
+        <div class="panel">
+            <h3>⚙️ Operating Parameters</h3>
+            
+            <div class="control-group">
+                <label>Reflux Ratio (R) <span id="val-R" class="value-display">1.5</span></label>
+                <input type="range" id="in-R" min="0.5" max="10" step="0.1" value="2.0">
+                <small style="color:var(--secondary)">Higher R = More energy, fewer trays.</small>
+            </div>
+
+            <div class="control-group">
+                <label>Relative Volatility (α) <span id="val-alpha" class="value-display">2.5</span></label>
+                <input type="range" id="in-alpha" min="1.1" max="4.0" step="0.1" value="2.5">
+                <small style="color:var(--secondary)">Ease of separation.</small>
+            </div>
+
+            <div class="control-group">
+                <label>Feed Composition (zF) <span id="val-zF" class="value-display">0.5</span></label>
+                <input type="range" id="in-zF" min="0.1" max="0.9" step="0.05" value="0.5">
+            </div>
+
+            <div class="control-group">
+                <label>Distillate Purity (xD) <span id="val-xD" class="value-display">0.95</span></label>
+                <input type="range" id="in-xD" min="0.8" max="0.99" step="0.01" value="0.95">
+            </div>
+
+            <div class="control-group">
+                <label>Bottoms Purity (xB) <span id="val-xB" class="value-display">0.05</span></label>
+                <input type="range" id="in-xB" min="0.01" max="0.2" step="0.01" value="0.05">
+            </div>
+            
+            <div class="control-group">
+                <label>Feed Quality (q) <span id="val-q" class="value-display">0.5</span></label>
+                <input type="range" id="in-q" min="0.0" max="1.0" step="0.1" value="0.5">
+                <small style="color:var(--secondary)">0=Vapor, 1=Liquid</small>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="mccabeCanvas" width="500" height="500"></canvas>
+        </div>
+
+        <div class="visual-panel">
+            <div class="stat-card" id="card-stages">
+                <div class="stat-label">Theoretical Stages</div>
+                <div class="stat-value" id="out-stages">--</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-label">Ideal Feed Tray</div>
+                <div class="stat-value" id="out-feed">--</div>
+            </div>
+
+            <div class="stat-card" id="card-status">
+                <div class="stat-label">Status</div>
+                <div class="stat-value" id="out-status" style="font-size:1rem; color:green;">Optimal</div>
+            </div>
+
+            <div class="column-schematic" id="column-visual">
+                <div style="text-align:center; padding-top:20px; color:#64748b;">
+                    Condenser
+                    <div style="font-size:20px">❄️</div>
+                </div>
+                <div id="trays-container" style="flex-grow:1; display:flex; flex-direction:column; justify-content:center; gap:2px; padding:10px 20px;">
+                    </div>
+                <div style="text-align:center; padding-bottom:20px; color:#64748b;">
+                    <div style="font-size:20px">🔥</div>
+                    Reboiler
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-section">
+        <div class="info-card">
+            <h3>🏭 How to read the Column</h3>
+            <p><strong>The Trays (Steps):</strong> Each step on the graph represents a physical tray. Vapor bubbles up, liquid flows down. On each tray, they try to reach equilibrium (the curve).</p>
+            <p><strong>The Pinch:</strong> Try lowering Reflux (R). Watch the lines touch. When they touch, separation becomes impossible (infinite trays needed). This is a "Pinch Point".</p>
+        </div>
+        <div class="info-card">
+            <h3>⚗️ The Physics</h3>
+            <p><strong>Rectifying (Top):</strong> The blue line. Vapor is washed with liquid reflux to increase purity. Higher slope (High R) = better separation.</p>
+            <p><strong>Stripping (Bottom):</strong> The green line. Light components are stripped out of the liquid by the boil-up.</p>
+            <p><strong>Feed (q-line):</strong> The red dashed line. It connects the two sections based on the thermal state of the feed.</p>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const canvas = document.getElementById('mccabeCanvas');
+        const ctx = canvas.getContext('2d');
+        const width = canvas.width;
+        const height = canvas.height;
+        const padding = 50;
+        const plotSize = width - 2 * padding;
+
+        // --- STATE ---
+        let params = {
+            R: 2.0,
+            alpha: 2.5,
+            zF: 0.5,
+            xD: 0.95,
+            xB: 0.05,
+            q: 0.5 // Feed quality
+        };
+
+        // --- PHYSICS ENGINE ---
+        function eqCurve(x) {
+            return (params.alpha * x) / (1 + (params.alpha - 1) * x);
+        }
+
+        // Coordinate transformation: 0-1 space to Canvas space
+        function toCanvas(x, y) {
+            return {
+                x: padding + x * plotSize,
+                y: height - padding - y * plotSize
+            };
+        }
+
+        function solve() {
+            // 1. Intersection of Operating Lines (q-line vs ROL)
+            // ROL: y = (R/R+1)x + xD/(R+1)
+            // q-line: y = (q/q-1)x - zF/(q-1)
+            
+            let xi, yi; // Intersection point
+            
+            // Slopes and Intercepts
+            const m_rol = params.R / (params.R + 1);
+            const c_rol = params.xD / (params.R + 1);
+
+            if (Math.abs(params.q - 1) < 0.01) {
+                // Vertical q-line (Saturated Liquid)
+                xi = params.zF;
+                yi = m_rol * xi + c_rol;
+            } else {
+                const m_q = params.q / (params.q - 1);
+                const c_q = -params.zF / (params.q - 1);
+                
+                // Intersection of ROL and q-line
+                xi = (c_q - c_rol) / (m_rol - m_q);
+                yi = m_rol * xi + c_rol;
+            }
+
+            // Stripping Operating Line (SOL) connects (xB, xB) to (xi, yi)
+            const m_sol = (yi - params.xB) / (xi - params.xB);
+            const c_sol = params.xB - m_sol * params.xB;
+
+            // 2. Stepping (McCabe-Thiele)
+            let x = params.xD;
+            let y = params.xD;
+            let stages = [];
+            let feedStage = 0;
+            let maxStages = 50; // Safety break
+            
+            // Start stepping
+            while (x > params.xB && stages.length < maxStages) {
+                // Step 1: Horizontal to Equilibrium (constant y, find x)
+                // y = alpha*x / (1 + (alpha-1)x) -> x = y / (alpha - y(alpha-1))
+                let x_eq = y / (params.alpha - y * (params.alpha - 1));
+                
+                stages.push({x1: x, y1: y, x2: x_eq, y2: y}); // Horizontal segment
+                
+                // Check if we passed the feed point (xi)
+                if (feedStage === 0 && x_eq < xi) {
+                    feedStage = stages.length;
+                }
+
+                // Step 2: Vertical to Operating Line (constant x, find y)
+                let y_op;
+                if (x_eq > xi) {
+                    // Still in Rectifying
+                    y_op = m_rol * x_eq + c_rol;
+                } else {
+                    // In Stripping
+                    y_op = m_sol * x_eq + c_sol;
+                }
+                
+                stages.push({x1: x_eq, y1: y, x2: x_eq, y2: y_op}); // Vertical segment
+                
+                x = x_eq;
+                y = y_op;
+            }
+
+            return { stages, xi, yi, feedStage };
+        }
+
+        // --- DRAWING ---
+        function draw() {
+            // Clear
+            ctx.clearRect(0, 0, width, height);
+            
+            // Draw Axes
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padding, height - padding);
+            ctx.lineTo(width - padding, height - padding); // X
+            ctx.lineTo(width - padding, padding); // Right wall
+            ctx.moveTo(padding, height - padding); 
+            ctx.lineTo(padding, padding); // Y
+            ctx.stroke();
+
+            // Labels
+            ctx.font = "14px Arial";
+            ctx.fillStyle = "#333";
+            ctx.textAlign = "center";
+            ctx.fillText("x (Liquid Mole Fraction)", width/2, height - 10);
+            ctx.save();
+            ctx.translate(15, height/2);
+            ctx.rotate(-Math.PI/2);
+            ctx.fillText("y (Vapor Mole Fraction)", 0, 0);
+            ctx.restore();
+
+            // 1. Draw 45 degree line
+            ctx.strokeStyle = '#ccc';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            let p0 = toCanvas(0,0);
+            let p1 = toCanvas(1,1);
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 2. Draw Equilibrium Curve
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for(let i=0; i<=100; i++) {
+                let x = i/100;
+                let y = eqCurve(x);
+                let p = toCanvas(x, y);
+                if(i==0) ctx.moveTo(p.x, p.y);
+                else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+
+            // Solve Physics
+            const res = solve();
+
+            // 3. Draw Operating Lines
+            // Rectifying (Blue)
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            let p_xD = toCanvas(params.xD, params.xD);
+            let p_int = toCanvas(res.xi, res.yi);
+            ctx.moveTo(p_xD.x, p_xD.y);
+            ctx.lineTo(p_int.x, p_int.y);
+            ctx.stroke();
+
+            // Stripping (Green)
+            ctx.strokeStyle = '#10b981';
+            ctx.beginPath();
+            let p_xB = toCanvas(params.xB, params.xB);
+            ctx.moveTo(p_xB.x, p_xB.y);
+            ctx.lineTo(p_int.x, p_int.y);
+            ctx.stroke();
+
+            // q-line (Red Dashed)
+            ctx.strokeStyle = '#ef4444';
+            ctx.setLineDash([5, 3]);
+            ctx.beginPath();
+            let p_zF = toCanvas(params.zF, params.zF);
+            ctx.moveTo(p_zF.x, p_zF.y);
+            ctx.lineTo(p_int.x, p_int.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 4. Draw Stages (Steps)
+            ctx.strokeStyle = '#f59e0b'; // Amber steps
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            res.stages.forEach(seg => {
+                let s = toCanvas(seg.x1, seg.y1);
+                let e = toCanvas(seg.x2, seg.y2);
+                ctx.moveTo(s.x, s.y);
+                ctx.lineTo(e.x, e.y);
+            });
+            ctx.stroke();
+
+            // 5. Highlight Feed Point
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(p_int.x, p_int.y, 4, 0, 2*Math.PI);
+            ctx.fill();
+
+            updateStats(res);
+        }
+
+        // --- UI UPDATES ---
+        function updateStats(res) {
+            const stageCount = Math.ceil(res.stages.length / 2); // Divide by 2 because 1 stage = horiz + vert segment
+            
+            document.getElementById('out-stages').innerText = stageCount >= 25 ? "> 25" : stageCount;
+            document.getElementById('out-feed').innerText = "Tray " + res.feedStage;
+
+            // Warning Logic
+            const statusBox = document.getElementById('out-status');
+            const cardStages = document.getElementById('card-stages');
+            
+            if (stageCount >= 25) {
+                statusBox.innerText = "PINCH DETECTED";
+                statusBox.style.color = "red";
+                cardStages.classList.add('warning');
+            } else {
+                statusBox.innerText = "Feasible";
+                statusBox.style.color = "green";
+                cardStages.classList.remove('warning');
+            }
+
+            renderColumnVisual(stageCount, res.feedStage);
+        }
+
+        function renderColumnVisual(totalStages, feedStage) {
+            const container = document.getElementById('trays-container');
+            container.innerHTML = '';
+            
+            // Limit visualization to reasonable number
+            let displayStages = Math.min(totalStages, 16); 
+            let displayFeed = Math.min(feedStage, 16);
+            if (totalStages > 16) {
+                // If pinched, just show a generic "full" column
+                displayFeed = Math.floor(displayStages * (feedStage/totalStages));
+            }
+
+            for (let i = 1; i <= displayStages; i++) {
+                let tray = document.createElement('div');
+                tray.className = 'schematic-section';
+                tray.style.height = '15px';
+                
+                if (i === displayFeed) {
+                    tray.classList.add('feed');
+                    tray.innerText = "FEED";
+                } else if (i < displayFeed) {
+                    tray.classList.add('active'); // Rectifying
+                } else {
+                    tray.style.background = '#94a3b8'; // Stripping
+                }
+                
+                container.appendChild(tray);
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        const inputs = ['R', 'alpha', 'zF', 'xD', 'xB', 'q'];
+        inputs.forEach(id => {
+            const el = document.getElementById('in-' + id);
+            const valDisplay = document.getElementById('val-' + id);
+            
+            el.addEventListener('input', (e) => {
+                let val = parseFloat(e.target.value);
+                params[id] = val;
+                valDisplay.innerText = val;
+                draw();
+            });
+        });
+
+        // Initial Draw
+        draw();
+
+    </script>
+</body>
+</html>
