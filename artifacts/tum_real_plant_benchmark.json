@@ -1,0 +1,180 @@
+{
+  "dataset": "TUM Campus Straubing Real Continuous Distillation Plant (Zenodo 10.5281/zenodo.17628963)",
+  "elapsed_seconds": 55.89,
+  "scenarios": {
+    "ScenarioA_SingleComponent_Water": {
+      "scenario": "ScenarioA_SingleComponent_Water",
+      "sensors_used": [
+        "T114",
+        "T101",
+        "T106",
+        "T112",
+        "PIC101",
+        "PDIC101",
+        "PDIC102",
+        "M101",
+        "TH101_Temperature"
+      ],
+      "train_normal_files": 4,
+      "train_windows": 23368,
+      "forecast_metrics": {
+        "persistence_t10_rmse_c": 0.7732,
+        "ridge_t10_rmse_c": 0.7178,
+        "qgru_t1_rmse_c": 0.3588,
+        "qgru_t10_rmse_c": 0.6871,
+        "conformal_80pct_coverage": 0.8706,
+        "conformal_avg_width_c": 0.5355
+      },
+      "anomaly_detection_metrics": {
+        "test_experiments": 8,
+        "total_test_windows": 29739,
+        "total_anomalous_windows": 6843,
+        "roc_auc": 0.4556,
+        "f1_score": 0.3388,
+        "precision": 0.417,
+        "recall_fdr": 0.2853,
+        "false_alarm_rate": 0.1192
+      },
+      "per_experiment": [
+        {
+          "experiment": "operating_point_001/test_anormal_experiment_001.csv",
+          "rows": 652,
+          "anomalous_rows": 148,
+          "roc_auc": 0.9554,
+          "recall": 0.0
+        },
+        {
+          "experiment": "operating_point_002/test_anormal_experiment_001.csv",
+          "rows": 2045,
+          "anomalous_rows": 0,
+          "roc_auc": null,
+          "recall": 0.0
+        },
+        {
+          "experiment": "operating_point_003/test_anormal_experiment_001.csv",
+          "rows": 3015,
+          "anomalous_rows": 100,
+          "roc_auc": 0.8177,
+          "recall": 0.0
+        },
+        {
+          "experiment": "operating_point_004/test_anormal_experiment_001.csv",
+          "rows": 2791,
+          "anomalous_rows": 1153,
+          "roc_auc": 0.0834,
+          "recall": 0.0017
+        },
+        {
+          "experiment": "operating_point_005/test_anormal_experiment_001.csv",
+          "rows": 2000,
+          "anomalous_rows": 823,
+          "roc_auc": 0.0017,
+          "recall": 0.0
+        },
+        {
+          "experiment": "operating_point_006/test_anormal_experiment_001.csv",
+          "rows": 10659,
+          "anomalous_rows": 1330,
+          "roc_auc": 0.2334,
+          "recall": 0.009
+        },
+        {
+          "experiment": "operating_point_007/test_anormal_experiment_001.csv",
+          "rows": 2164,
+          "anomalous_rows": 64,
+          "roc_auc": 0.8765,
+          "recall": 0.5156
+        },
+        {
+          "experiment": "operating_point_007/test_anormal_experiment_002.csv",
+          "rows": 6413,
+          "anomalous_rows": 3225,
+          "roc_auc": 0.425,
+          "recall": 0.5907
+        }
+      ]
+    },
+    "ScenarioB_BinaryComponent_n-butanolwater": {
+      "scenario": "ScenarioB_BinaryComponent_n-butanolwater",
+      "sensors_used": [
+        "T114",
+        "T101",
+        "T112",
+        "PIC101",
+        "PDIC101",
+        "M101",
+        "TH101_Temperature",
+        "T201",
+        "T210",
+        "T212",
+        "PIC201",
+        "PDIC201",
+        "TH201_Temperature"
+      ],
+      "train_normal_files": 3,
+      "train_windows": 1155,
+      "forecast_metrics": {
+        "persistence_t10_rmse_c": 3.2976,
+        "ridge_t10_rmse_c": 5.4752,
+        "qgru_t1_rmse_c": 0.4454,
+        "qgru_t10_rmse_c": 3.3133,
+        "conformal_80pct_coverage": 0.9012,
+        "conformal_avg_width_c": 0.767
+      },
+      "anomaly_detection_metrics": {
+        "test_experiments": 6,
+        "total_test_windows": 3085,
+        "total_anomalous_windows": 1153,
+        "roc_auc": 0.583,
+        "f1_score": 0.1405,
+        "precision": 0.5439,
+        "recall_fdr": 0.0807,
+        "false_alarm_rate": 0.0404
+      },
+      "per_experiment": [
+        {
+          "experiment": "operating_point_001/test_anormal_experiment_001.csv",
+          "rows": 187,
+          "anomalous_rows": 83,
+          "roc_auc": 0.4184,
+          "recall": 0.0
+        },
+        {
+          "experiment": "operating_point_001/test_anormal_experiment_002.csv",
+          "rows": 271,
+          "anomalous_rows": 160,
+          "roc_auc": 0.4694,
+          "recall": 0.0437
+        },
+        {
+          "experiment": "operating_point_002/test_anormal_experiment_001.csv",
+          "rows": 448,
+          "anomalous_rows": 121,
+          "roc_auc": 0.7885,
+          "recall": 0.0165
+        },
+        {
+          "experiment": "operating_point_003/test_anormal_experiment_001.csv",
+          "rows": 1039,
+          "anomalous_rows": 355,
+          "roc_auc": 0.67,
+          "recall": 0.062
+        },
+        {
+          "experiment": "operating_point_004/test_anormal_experiment_001.csv",
+          "rows": 857,
+          "anomalous_rows": 263,
+          "roc_auc": 0.7358,
+          "recall": 0.1217
+        },
+        {
+          "experiment": "operating_point_005/test_anormal_experiment_001.csv",
+          "rows": 283,
+          "anomalous_rows": 171,
+          "roc_auc": 0.7942,
+          "recall": 0.1754
+        }
+      ]
+    }
+  }
+}

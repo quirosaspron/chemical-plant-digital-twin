@@ -1,0 +1,208 @@
+{
+  "model_type": "Seq2SeqQuantileGRU",
+  "device_trained": "cuda",
+  "elapsed_seconds": 256.52,
+  "config": {
+    "lookback": 20,
+    "horizon_samples": 10,
+    "quantiles": [
+      0.1,
+      0.5,
+      0.9
+    ],
+    "conformal_alpha": 0.2,
+    "features": [
+      "stripper_temp",
+      "stripper_pressure",
+      "stripper_level",
+      "sep_underflow",
+      "stripper_underflow",
+      "stripper_steam_flow",
+      "stripper_liquid_valve",
+      "stripper_steam_valve"
+    ],
+    "actuators": [
+      "stripper_liquid_valve",
+      "stripper_steam_valve"
+    ],
+    "target": "stripper_temp",
+    "hidden_size": 64,
+    "num_layers": 2,
+    "dropout": 0.1,
+    "epochs": 25,
+    "seed": 7,
+    "train_runs": 350,
+    "val_runs": 75,
+    "test_runs": 75
+  },
+  "test_run_ids": [
+    286.0,
+    236.0,
+    14.0,
+    106.0,
+    48.0,
+    458.0,
+    129.0,
+    291.0,
+    87.0,
+    160.0,
+    95.0,
+    381.0,
+    85.0,
+    424.0,
+    234.0,
+    132.0,
+    336.0,
+    265.0,
+    244.0,
+    453.0
+  ],
+  "scalers": {
+    "x": {
+      "mean": [
+        65.80263007622855,
+        3102.1787554743305,
+        50.00059814865112,
+        25.161336646717615,
+        22.94789082308088,
+        232.169827731672,
+        46.53538440368652,
+        47.963426626456126
+      ],
+      "scale": [
+        0.4285326035207968,
+        6.555424196988474,
+        1.0166610067831612,
+        1.0169826047601123,
+        0.6171102715585947,
+        10.412504679802908,
+        2.3528457959208806,
+        2.7314177364762755
+      ]
+    },
+    "y": {
+      "mean": [
+        65.80263007622855
+      ],
+      "scale": [
+        0.4285326035207968
+      ]
+    }
+  },
+  "conformal_offsets_c": [
+    -0.000824,
+    9.9e-05,
+    0.000763,
+    -6.1e-05,
+    -0.000267,
+    0.000473,
+    0.000351,
+    0.000511,
+    0.000648,
+    0.000549
+  ],
+  "val_residual_stats_1step": {
+    "mean_c": -0.002002,
+    "std_c": 0.031007,
+    "abs_p95_c": 0.061,
+    "abs_p99_c": 0.07992
+  },
+  "multistep_test_metrics": {
+    "persistence": {
+      "t+1": {
+        "mae_c": 0.03953,
+        "rmse_c": 0.04952
+      },
+      "t+5": {
+        "mae_c": 0.10963,
+        "rmse_c": 0.13746
+      },
+      "t+10": {
+        "mae_c": 0.17262,
+        "rmse_c": 0.21804
+      },
+      "avg_all": {
+        "mae_c": 0.11298,
+        "rmse_c": 0.1505
+      }
+    },
+    "lagged_ridge": {
+      "t+1": {
+        "mae_c": 0.02436,
+        "rmse_c": 0.03055
+      },
+      "t+5": {
+        "mae_c": 0.04347,
+        "rmse_c": 0.05439
+      },
+      "t+10": {
+        "mae_c": 0.05534,
+        "rmse_c": 0.0695
+      },
+      "avg_all": {
+        "mae_c": 0.0442,
+        "rmse_c": 0.05638
+      }
+    },
+    "seq2seq_qgru_median": {
+      "t+1": {
+        "mae_c": 0.02477,
+        "rmse_c": 0.03104
+      },
+      "t+5": {
+        "mae_c": 0.04367,
+        "rmse_c": 0.05464
+      },
+      "t+10": {
+        "mae_c": 0.05525,
+        "rmse_c": 0.06936
+      },
+      "avg_all": {
+        "mae_c": 0.04435,
+        "rmse_c": 0.05651
+      }
+    },
+    "seq2seq_qgru_openloop_median": {
+      "t+1": {
+        "mae_c": 0.0256,
+        "rmse_c": 0.03213
+      },
+      "t+5": {
+        "mae_c": 0.06886,
+        "rmse_c": 0.08686
+      },
+      "t+10": {
+        "mae_c": 0.13907,
+        "rmse_c": 0.17557
+      },
+      "avg_all": {
+        "mae_c": 0.07958,
+        "rmse_c": 0.10996
+      }
+    }
+  },
+  "conformal_interval_test_metrics_80pct": {
+    "t+1": {
+      "coverage": 0.7979,
+      "avg_width_c": 0.0798,
+      "conformal_offset_c": -0.00082
+    },
+    "t+5": {
+      "coverage": 0.7961,
+      "avg_width_c": 0.1392,
+      "conformal_offset_c": -0.00027
+    },
+    "t+10": {
+      "coverage": 0.7992,
+      "avg_width_c": 0.1778,
+      "conformal_offset_c": 0.00055
+    },
+    "avg_all": {
+      "coverage": 0.7983,
+      "avg_width_c": 0.1419
+    }
+  },
+  "training_history": {
+    "best_val_pinball": 0.032343
+  }
+}

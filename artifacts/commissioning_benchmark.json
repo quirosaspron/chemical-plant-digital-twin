@@ -1,0 +1,33 @@
+{
+  "scenario": "Fouled Real Plant (18% packing fouling, 28 kW heat loss, ESP32 noise + JSN-SR04T dropouts)",
+  "commissioning_data": "3.0 hours (166 windows) from shift 1; evaluated on 7 unseen shifts (3262 windows)",
+  "results": {
+    "zeroshot_mesh_pinn": {
+      "x_D_mae_wt_pct": 1.2294,
+      "x_D_rmse_wt_pct": 1.3748,
+      "x_D_cov80": 0.027,
+      "x_B_mae_wt_pct": 0.5688,
+      "x_B_rmse_wt_pct": 0.5793,
+      "x_B_cov80": 0.0,
+      "axial_T_rmse_c": 1.197
+    },
+    "from_scratch_3h_only": {
+      "x_D_mae_wt_pct": 8.019,
+      "x_D_rmse_wt_pct": 18.6572,
+      "x_D_cov80": 0.6272,
+      "x_B_mae_wt_pct": 8.1889,
+      "x_B_rmse_wt_pct": 26.4523,
+      "x_B_cov80": 0.5601,
+      "axial_T_rmse_c": 2.0391
+    },
+    "sim2real_adapted_mesh_pinn": {
+      "x_D_mae_wt_pct": 0.3824,
+      "x_D_rmse_wt_pct": 0.512,
+      "x_D_cov80": 0.271,
+      "x_B_mae_wt_pct": 0.1776,
+      "x_B_rmse_wt_pct": 0.2357,
+      "x_B_cov80": 0.4093,
+      "axial_T_rmse_c": 0.5553
+    }
+  }
+}

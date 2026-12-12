@@ -1,0 +1,228 @@
+{
+  "detector": "EWMA (lambda=0.25, L=3.2) + Two-Sided CUSUM (k=0.75, h=6.0)",
+  "calibrated_on": "75 fault-free validation runs (1-step GRU residual)",
+  "val_resid_std_c": 0.031007,
+  "fault_onset_sample": 160,
+  "summary": {
+    "fault_modes_evaluated": 20,
+    "avg_false_alarm_rate": 0.0036,
+    "avg_fault_detection_rate": 0.6469,
+    "high_sensitivity_faults_gt80pct": [
+      "IDV_01",
+      "IDV_02",
+      "IDV_05",
+      "IDV_06",
+      "IDV_07",
+      "IDV_08",
+      "IDV_10",
+      "IDV_12",
+      "IDV_13",
+      "IDV_16",
+      "IDV_18",
+      "IDV_20"
+    ],
+    "avg_delay_minutes_detected": 293.3
+  },
+  "per_fault": {
+    "IDV_01": {
+      "fault_number": 1,
+      "description": "A/C feed ratio step change (B composition constant)",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.9939,
+      "mean_delay_samples": 5.7,
+      "mean_delay_minutes": 17.1
+    },
+    "IDV_02": {
+      "fault_number": 2,
+      "description": "B composition step change (A/C ratio constant)",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.9085,
+      "mean_delay_samples": 53.6,
+      "mean_delay_minutes": 160.8
+    },
+    "IDV_03": {
+      "fault_number": 3,
+      "description": "D feed temperature step change",
+      "runs_evaluated": 10,
+      "runs_detected": 7,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.0016,
+      "mean_delay_samples": 356.57,
+      "mean_delay_minutes": 1069.7
+    },
+    "IDV_04": {
+      "fault_number": 4,
+      "description": "Reactor cooling water inlet temp step change",
+      "runs_evaluated": 10,
+      "runs_detected": 7,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.0018,
+      "mean_delay_samples": 246.86,
+      "mean_delay_minutes": 740.6
+    },
+    "IDV_05": {
+      "fault_number": 5,
+      "description": "Condenser cooling water inlet temp step change",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.9295,
+      "mean_delay_samples": 2.0,
+      "mean_delay_minutes": 6.0
+    },
+    "IDV_06": {
+      "fault_number": 6,
+      "description": "A feed loss (step)",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.965,
+      "mean_delay_samples": 27.8,
+      "mean_delay_minutes": 83.4
+    },
+    "IDV_07": {
+      "fault_number": 7,
+      "description": "C header pressure loss (reduced availability)",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 1.0,
+      "mean_delay_samples": 1.0,
+      "mean_delay_minutes": 3.0
+    },
+    "IDV_08": {
+      "fault_number": 8,
+      "description": "A, B, C feed composition random variation",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.963,
+      "mean_delay_samples": 24.2,
+      "mean_delay_minutes": 72.6
+    },
+    "IDV_09": {
+      "fault_number": 9,
+      "description": "D feed temperature random variation",
+      "runs_evaluated": 10,
+      "runs_detected": 8,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.0015,
+      "mean_delay_samples": 422.12,
+      "mean_delay_minutes": 1266.4
+    },
+    "IDV_10": {
+      "fault_number": 10,
+      "description": "C feed temperature random variation",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.974,
+      "mean_delay_samples": 21.6,
+      "mean_delay_minutes": 64.8
+    },
+    "IDV_11": {
+      "fault_number": 11,
+      "description": "Reactor cooling water inlet temp random variation",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.142,
+      "mean_delay_samples": 40.4,
+      "mean_delay_minutes": 121.2
+    },
+    "IDV_12": {
+      "fault_number": 12,
+      "description": "Condenser cooling water inlet temp random variation",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.9936,
+      "mean_delay_samples": 6.0,
+      "mean_delay_minutes": 18.0
+    },
+    "IDV_13": {
+      "fault_number": 13,
+      "description": "Reaction kinetics slow drift",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.9341,
+      "mean_delay_samples": 50.1,
+      "mean_delay_minutes": 150.3
+    },
+    "IDV_14": {
+      "fault_number": 14,
+      "description": "Reactor cooling water valve sticking",
+      "runs_evaluated": 10,
+      "runs_detected": 5,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.0013,
+      "mean_delay_samples": 331.6,
+      "mean_delay_minutes": 994.8
+    },
+    "IDV_15": {
+      "fault_number": 15,
+      "description": "Condenser cooling water valve sticking",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.0113,
+      "mean_delay_samples": 190.5,
+      "mean_delay_minutes": 571.5
+    },
+    "IDV_16": {
+      "fault_number": 16,
+      "description": "Unknown disturbance 16",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.9838,
+      "mean_delay_samples": 13.1,
+      "mean_delay_minutes": 39.3
+    },
+    "IDV_17": {
+      "fault_number": 17,
+      "description": "Unknown disturbance 17",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.6979,
+      "mean_delay_samples": 58.5,
+      "mean_delay_minutes": 175.5
+    },
+    "IDV_18": {
+      "fault_number": 18,
+      "description": "Unknown disturbance 18",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.9405,
+      "mean_delay_samples": 46.8,
+      "mean_delay_minutes": 140.4
+    },
+    "IDV_19": {
+      "fault_number": 19,
+      "description": "Unknown disturbance 19",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.6,
+      "mean_delay_samples": 10.4,
+      "mean_delay_minutes": 31.2
+    },
+    "IDV_20": {
+      "fault_number": 20,
+      "description": "Unknown disturbance 20",
+      "runs_evaluated": 10,
+      "runs_detected": 10,
+      "false_alarm_rate": 0.0036,
+      "fault_detection_rate": 0.8942,
+      "mean_delay_samples": 46.4,
+      "mean_delay_minutes": 139.2
+    }
+  }
+}

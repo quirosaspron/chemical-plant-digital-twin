@@ -1,0 +1,126 @@
+{
+  "system": "Columna 4 Methanol-Water (Columna 4.pdf design basis)",
+  "elapsed_seconds": 86.95,
+  "lookback_minutes": 15,
+  "inputs": [
+    "T_top_c",
+    "T_bottom_c",
+    "pressure_psig",
+    "tank_level_pct",
+    "feed_flow_lpm",
+    "reboiler_duty_kw",
+    "reflux_ratio"
+  ],
+  "scalers": {
+    "x": {
+      "mean": [
+        71.33635794703166,
+        102.71472748565674,
+        1.3498269741634528,
+        50.13402178700765,
+        27.838436931451163,
+        475.5144335861206,
+        0.9992695498963197
+      ],
+      "scale": [
+        1.1107570864350576,
+        0.35810411090935546,
+        0.056881580908486246,
+        0.6964019004321731,
+        0.612772452423036,
+        14.814587323896003,
+        0.0553286669239935
+      ]
+    },
+    "t_profile": {
+      "mean": [
+        77.1509829158783,
+        83.81768443425496,
+        88.35348511060079,
+        90.40858038202921,
+        91.22260112953187,
+        91.57065703773499,
+        90.18174143664042,
+        94.26023285484314,
+        98.06980664380391,
+        100.82229799969991
+      ],
+      "scale": [
+        2.729120044089344,
+        3.7297034145964596,
+        3.3733745394051198,
+        2.6341667753289215,
+        2.061959935268008,
+        1.7427396115613232,
+        1.591194319335641,
+        1.725571016548821,
+        1.4406836378413268,
+        0.9192844833073749
+      ]
+    }
+  },
+  "cqr_offsets_wt_frac": {
+    "pinn_x_D": -0.000506,
+    "pinn_x_B": -0.000156
+  },
+  "ablation": {
+    "blackbox_gru": {
+      "nominal_test": {
+        "x_D_mae_wt_pct": 0.0371,
+        "x_D_rmse_wt_pct": 0.0487,
+        "x_D_cov80": 0.936,
+        "x_B_mae_wt_pct": 0.0104,
+        "x_B_rmse_wt_pct": 0.0131,
+        "x_B_cov80": 0.7818,
+        "axial_T_rmse_c": 0.1235
+      },
+      "ood_disturbance": {
+        "x_D_mae_wt_pct": 0.7988,
+        "x_D_rmse_wt_pct": 2.0481,
+        "x_D_cov80": 0.7056,
+        "x_B_mae_wt_pct": 0.0336,
+        "x_B_rmse_wt_pct": 0.0625,
+        "x_B_cov80": 0.8414,
+        "axial_T_rmse_c": 0.4138
+      },
+      "fouled_plant_zeroshot": {
+        "x_D_mae_wt_pct": 1.1188,
+        "x_D_rmse_wt_pct": 1.2466,
+        "x_D_cov80": 0.0249,
+        "x_B_mae_wt_pct": 0.6045,
+        "x_B_rmse_wt_pct": 0.607,
+        "x_B_cov80": 0.0,
+        "axial_T_rmse_c": 0.9957
+      }
+    },
+    "mesh_pinn_soft_sensor": {
+      "nominal_test": {
+        "x_D_mae_wt_pct": 0.0438,
+        "x_D_rmse_wt_pct": 0.0567,
+        "x_D_cov80": 0.9249,
+        "x_B_mae_wt_pct": 0.0103,
+        "x_B_rmse_wt_pct": 0.0129,
+        "x_B_cov80": 0.7432,
+        "axial_T_rmse_c": 0.228
+      },
+      "ood_disturbance": {
+        "x_D_mae_wt_pct": 0.8699,
+        "x_D_rmse_wt_pct": 2.2271,
+        "x_D_cov80": 0.6933,
+        "x_B_mae_wt_pct": 0.0497,
+        "x_B_rmse_wt_pct": 0.103,
+        "x_B_cov80": 0.8288,
+        "axial_T_rmse_c": 0.5317
+      },
+      "fouled_plant_zeroshot": {
+        "x_D_mae_wt_pct": 1.1531,
+        "x_D_rmse_wt_pct": 1.2867,
+        "x_D_cov80": 0.0209,
+        "x_B_mae_wt_pct": 0.5696,
+        "x_B_rmse_wt_pct": 0.5711,
+        "x_B_cov80": 0.0,
+        "axial_T_rmse_c": 1.0964
+      }
+    }
+  }
+}

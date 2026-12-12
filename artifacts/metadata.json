@@ -1,0 +1,136 @@
+{
+  "selected_model": "gru",
+  "device_trained": "cuda",
+  "elapsed_seconds": 425.66,
+  "config": {
+    "lookback": 20,
+    "horizon_samples": 1,
+    "features": [
+      "stripper_temp",
+      "stripper_pressure",
+      "stripper_level",
+      "sep_underflow",
+      "stripper_underflow",
+      "stripper_steam_flow",
+      "stripper_liquid_valve",
+      "stripper_steam_valve"
+    ],
+    "target": "stripper_temp",
+    "hidden_size": 48,
+    "num_layers": 2,
+    "dropout": 0.1,
+    "epochs": 30,
+    "seed": 7,
+    "train_runs": 350,
+    "val_runs": 75,
+    "test_runs": 75
+  },
+  "test_run_ids": [
+    286.0,
+    236.0,
+    14.0,
+    106.0,
+    48.0,
+    458.0,
+    129.0,
+    291.0,
+    87.0,
+    160.0,
+    95.0,
+    381.0,
+    85.0,
+    424.0,
+    234.0,
+    132.0,
+    336.0,
+    265.0,
+    244.0,
+    453.0
+  ],
+  "scalers": {
+    "x": {
+      "mean": [
+        65.80263007622855,
+        3102.1787554743305,
+        50.00059814865112,
+        25.161336646717615,
+        22.94789082308088,
+        232.169827731672,
+        46.53538440368652,
+        47.963426626456126
+      ],
+      "scale": [
+        0.4285326035207968,
+        6.555424196988474,
+        1.0166610067831612,
+        1.0169826047601123,
+        0.6171102715585947,
+        10.412504679802908,
+        2.3528457959208806,
+        2.7314177364762755
+      ]
+    },
+    "y": {
+      "mean": [
+        65.80263007622855
+      ],
+      "scale": [
+        0.4285326035207968
+      ]
+    }
+  },
+  "energy_balance_fit": {
+    "intercept": -3.2579104025471706,
+    "coef_steam": -0.0021505336278621646,
+    "coef_underflow": -0.001959703251425113,
+    "coef_temp": 0.05778205628473754
+  },
+  "clean_test_metrics": {
+    "persistence": {
+      "mae_c": 0.03954,
+      "rmse_c": 0.04956,
+      "max_err_c": 0.213
+    },
+    "lagged_ridge": {
+      "mae_c": 0.02477,
+      "rmse_c": 0.03105,
+      "max_err_c": 0.14809
+    },
+    "gru": {
+      "mae_c": 0.02503,
+      "rmse_c": 0.03135,
+      "max_err_c": 0.14623
+    },
+    "physics_informed_gru": {
+      "mae_c": 0.02535,
+      "rmse_c": 0.03176,
+      "max_err_c": 0.15765
+    }
+  },
+  "noisy_test_metrics_0p15c": {
+    "persistence": {
+      "mae_c": 0.12686,
+      "rmse_c": 0.15864,
+      "max_err_c": 0.66515
+    },
+    "lagged_ridge": {
+      "mae_c": 0.14019,
+      "rmse_c": 0.17509,
+      "max_err_c": 0.70811
+    },
+    "gru": {
+      "mae_c": 0.12623,
+      "rmse_c": 0.15514,
+      "max_err_c": 0.60509
+    },
+    "physics_informed_gru": {
+      "mae_c": 0.12988,
+      "rmse_c": 0.16027,
+      "max_err_c": 0.62373
+    }
+  },
+  "training_history": {
+    "gru_best_val_mse": 0.005385,
+    "pi_gru_best_val_mse": 0.005546
+  }
+}

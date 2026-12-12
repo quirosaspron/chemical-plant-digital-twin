@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PLANT DCS // Columna 4 High-Performance HMI (ISA-101)</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f2f3f5;
+    --border: #9aa0a6;
+    --border-light: #cfd4da;
+    --text: #111418;
+    --muted: #525860;
+    --pv: #0b2e8a;       /* ISA-101 live process value blue */
+    --sp: #166534;       /* ISA-101 setpoint dark green */
+    --band: #cfe3f7;     /* Normal operating range band */
+    --alm-hi: #d92d20;   /* Priority 1 alarm red */
+    --alm-warn: #d97706; /* Priority 2 warning amber */
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+  }
+
+  /* Top DCS Menu Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #e4e6ea;
+    border-bottom: 2px solid #7c828a;
+    padding: 6px 14px;
+    gap: 12px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 14px; }
+  .sys-title { font-weight: 700; font-size: 13px; letter-spacing: 0.3px; }
+  .col-bar { display: flex; align-items: center; gap: 3px; }
+  .col-label { font-weight: 700; font-size: 11px; color: var(--muted); margin-right: 4px; }
+  .col-btn {
+    background: #f8f9fa;
+    color: var(--text);
+    border: 1px solid #8a9099;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .col-btn.active {
+    background: #2b3038;
+    color: #ffffff;
+    border-color: #111418;
+  }
+  .col-btn.standby { color: #6c737c; background: #eceef1; }
+
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-btn {
+    background: #f8f9fa;
+    color: var(--text);
+    border: 1px solid #8a9099;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-btn.active { background: #ffffff; border-bottom: 2px solid #0b2e8a; color: #0b2e8a; }
+
+  /* Compact Alarm & Control Strip (no flashy banners unless in alarm) */
+  .strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 14px;
+    background: #f8f9fa;
+    border-bottom: 1px solid var(--border-light);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .strip.FAULT { background: #fde8e8; border-bottom: 2px solid var(--alm-hi); }
+  .strip.HOLD  { background: #fef3c7; border-bottom: 2px solid var(--alm-warn); }
+
+  .status-line { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .alm-glyph {
+    display: inline-block;
+    padding: 1px 6px;
+    font-weight: 700;
+    font-size: 11px;
+    color: #fff;
+  }
+  .alm-glyph.FAULT { background: var(--alm-hi); }
+  .alm-glyph.HOLD  { background: var(--alm-warn); color: #111; }
+  .alm-glyph.ADVISORY { background: #e4e6ea; color: #222; border: 1px solid #9aa0a6; }
+
+  .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ctrl-btn, select {
+    background: #ffffff;
+    color: var(--text);
+    border: 1px solid #8a9099;
+    padding: 3px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .ctrl-btn:hover { background: #eceef1; }
+  .ctrl-btn.on { background: #dce6f5; border-color: var(--pv); color: var(--pv); font-weight: 700; }
+
+  .page { padding: 12px 16px; max-width: 1480px; margin: 0 auto; }
+  .hidden { display: none !important; }
+
+  /* Clean 2-zone layout: PFD + Analog Indicators on top, Trend Strips + Table below (minimal boxes) */
+  .top-workspace {
+    display: grid;
+    grid-template-columns: 1.35fr 0.65fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .section-head {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 3px;
+    margin: 0 0 8px 0;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* PFD SVG Canvas */
+  .pfd-area { background: #ffffff; }
+  svg#pfd { width: 100%; height: auto; display: block; }
+
+  /* Right Side: ISA-101 Analog Bar Indicators + Plain Telemetry Table */
+  .indicators-wrap {
+    background: #f5f6f8;
+    border: 1px solid var(--border);
+    padding: 10px 8px 6px 8px;
+    margin-bottom: 12px;
+  }
+  svg#analogBars { width: 100%; height: auto; display: block; }
+
+  .advisory-strip {
+    padding: 6px 8px;
+    background: #f8f9fa;
+    border-left: 3px solid var(--pv);
+    border-top: 1px solid var(--border-light);
+    border-right: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 4px 6px; text-align: left; border-bottom: 1px solid #dfe2e6; }
+  th { font-size: 11px; color: var(--muted); font-weight: 700; background: #f5f6f8; }
+  .num { text-align: right; font-family: Consolas, 'Courier New', monospace; }
+  .pv { color: var(--pv); font-weight: 700; }
+  .st-ok { color: #222; }
+  .st-warn { color: var(--alm-warn); font-weight: 700; }
+  .st-fault { color: var(--alm-hi); font-weight: 700; }
+
+  /* Bottom DCS Trend Strips */
+  .bottom-workspace {
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.75fr;
+    gap: 16px;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-light);
+  }
+  canvas.trend {
+    width: 100%;
+    height: 155px;
+    display: block;
+    background: #f7f8fa;
+    border: 1px solid var(--border);
+  }
+  .log-list {
+    height: 155px;
+    overflow-y: auto;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 11px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    padding: 6px;
+  }
+  .log-row { padding: 1px 0; border-bottom: 1px dotted #e5e7eb; }
+  .log-FAULT { color: var(--alm-hi); font-weight: 700; }
+  .log-WARN  { color: var(--alm-warn); font-weight: 700; }
+
+  /* Standby notice for Columns 1-3, 5-7 */
+  .standby-note {
+    background: #f8f9fa;
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  /* Experiments Tab (clean technical report layout) */
+  .exp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .exp-full { grid-column: 1 / -1; }
+  .exp-block h3 {
+    margin: 0 0 6px 0;
+    font-size: 12px;
+    text-transform: uppercase;
+    border-bottom: 1px solid #333;
+    padding-bottom: 3px;
+  }
+  .note-text { font-size: 11px; color: var(--muted); margin-top: 5px; }
+  .bold-val { font-weight: 700; color: var(--pv); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="sys-title">DISTILLATION UNIT DCS</span>
+    <div class="col-bar">
+      <span class="col-label">COLUMN:</span>
+      <button class="col-btn standby" id="col1" onclick="selectColumn(1)">1</button>
+      <button class="col-btn standby" id="col2" onclick="selectColumn(2)">2</button>
+      <button class="col-btn standby" id="col3" onclick="selectColumn(3)">3</button>
+      <button class="col-btn active"  id="col4" onclick="selectColumn(4)">4</button>
+      <button class="col-btn standby" id="col5" onclick="selectColumn(5)">5</button>
+      <button class="col-btn standby" id="col6" onclick="selectColumn(6)">6</button>
+      <button class="col-btn standby" id="col7" onclick="selectColumn(7)">7</button>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-btn active" id="tabLiveBtn" onclick="switchTab('live')">Process Graphic</button>
+    <button class="nav-btn" id="tabExpBtn" onclick="switchTab('exp')">Validation &amp; Benchmarks</button>
+  </div>
+</div>
+
+<div id="statusStrip" class="strip ADVISORY">
+  <div class="status-line">
+    <span id="almGlyph" class="alm-glyph ADVISORY">NORMAL</span>
+    <span id="bannerText">Column 4 · Initializing telemetry...</span>
+    <span id="clockTag" style="font-weight:400; color:var(--muted); margin-left:6px;"></span>
+  </div>
+  <div class="controls">
+    <select id="modeSelect" onchange="sendCtrl('set_mode', this.value)" title="Telemetry Input">
+      <option value="nominal">Col 4 MESH (Nominal)</option>
+      <option value="fouled">Col 4 MESH (Fouled / Adapted)</option>
+      <option value="mqtt">Live ESP32 MQTT (column4/#)</option>
+    </select>
+    <button class="ctrl-btn on" id="btnKalman" onclick="sendCtrl('toggle_kalman')">Kalman: ON</button>
+    <button class="ctrl-btn" id="btnNoise" onclick="sendCtrl('toggle_noise')">ESP32 Noise: OFF</button>
+    <button class="ctrl-btn" id="btnPause" onclick="sendCtrl('toggle_pause')">Pause</button>
+    <button class="ctrl-btn" onclick="sendCtrl('inject_drift')">+1.5°C Drift</button>
+    <button class="ctrl-btn" onclick="sendCtrl('inject_pt100')">PT100 Fault</button>
+    <button class="ctrl-btn" onclick="sendCtrl('inject_pressure')">Hi-Press</button>
+    <button class="ctrl-btn" onclick="sendCtrl('reset')">Reset</button>
+  </div>
+</div>
+
+<div class="page">
+  <!-- ==================== TAB 1: PROCESS GRAPHIC ==================== -->
+  <div id="tab-live">
+    <div id="standbyNotice" class="standby-note hidden">
+      <strong id="standbyTitle">Column -- — Not Instrumented</strong><br />
+      <span style="color:var(--muted);">
+        No ESP32 field nodes are commissioned on this tower yet. Select <strong>Column 4</strong> above to view the active MESH-PINN digital twin (55 ft × 20 in A-240 T-304 Methanol/Water packed column).
+      </span>
+    </div>
+
+    <div id="col4Content">
+      <div class="top-workspace">
+        <!-- LEFT: ISA-101 FLAT MONOCHROME PFD -->
+        <div class="pfd-area">
+          <div class="section-head">
+            <span>COLUMNA 4 — METHANOL / WATER PACKED TOWER (55 FT × 20 IN, 1.35 PSIG)</span>
+            <span id="modelLabel">MESH-PINN Soft-Sensor</span>
+          </div>
+
+          <svg id="pfd" viewBox="0 0 760 405" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#333" />
+              </marker>
+            </defs>
+
+            <!-- Feed Stream -> Pump -> Preheater -> Column -->
+            <circle cx="48" cy="228" r="15" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+            <line x1="39" y1="228" x2="57" y2="228" stroke="#222" stroke-width="1.2"/>
+            <polygon points="50,222 60,228 50,234" fill="#222"/>
+            <text x="48" y="255" text-anchor="middle" fill="#444" font-size="10">FEED PUMP</text>
+
+            <line x1="63" y1="228" x2="122" y2="228" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+            <rect x="124" y="212" width="40" height="32" fill="#f2f3f5" stroke="#222" stroke-width="1.5"/>
+            <polyline points="130,228 138,220 146,236 154,220 158,228" fill="none" stroke="#333" stroke-width="1.2"/>
+            <text x="144" y="255" text-anchor="middle" fill="#444" font-size="10">PREHEATER</text>
+
+            <line x1="164" y1="228" x2="236" y2="228" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+            <text id="svgFeedFlow" x="144" y="203" text-anchor="middle" fill="#0b2e8a" font-size="11" font-weight="bold">FI-401: -- L/min</text>
+
+            <!-- COLUMN 4 VESSEL (flat grayscale, ISA-101) -->
+            <rect x="238" y="48" width="94" height="304" rx="22" fill="#f2f3f5" stroke="#111" stroke-width="2"/>
+            <text x="285" y="37" text-anchor="middle" fill="#111" font-size="11" font-weight="bold">C-401 (55 ft)</text>
+            <!-- 10 axial packed zones rendered subtly in grayscale with T(z) values -->
+            <g id="columnZones"></g>
+            <!-- Bottoms sump fill -->
+            <rect x="242" y="324" width="86" height="25" rx="8" fill="#cfe3f7" stroke="#555" stroke-width="1"/>
+            <text x="285" y="340" text-anchor="middle" fill="#111" font-size="9" font-weight="bold">SUMP</text>
+
+            <!-- Overhead PT100 + ADS1115 Readouts directly on line (no neon boxes) -->
+            <line x1="165" y1="74" x2="238" y2="74" stroke="#666" stroke-dasharray="3,2"/>
+            <text id="svgTopTemp" x="160" y="70" text-anchor="end" fill="#0b2e8a" font-size="12" font-weight="bold">TI-401: -- °C</text>
+            <text id="svgPress"   x="160" y="86" text-anchor="end" fill="#0b2e8a" font-size="11" font-weight="bold">PI-401: -- psig</text>
+            <!-- ISA-101 Priority 1 Alarm Glyph (hidden unless FAULT/HOLD) -->
+            <g id="svgDomeAlarm" class="hidden">
+              <rect x="224" y="50" width="20" height="20" fill="#d92d20" stroke="#111" stroke-width="1"/>
+              <text x="234" y="64" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">1</text>
+            </g>
+
+            <!-- Overhead Vapor -> Condenser -->
+            <polyline points="285,48 285,22 440,22 440,56" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+            <circle cx="440" cy="76" r="19" fill="#f2f3f5" stroke="#222" stroke-width="1.5"/>
+            <polyline points="428,76 435,69 445,83 452,76" fill="none" stroke="#333" stroke-width="1.3"/>
+            <text x="440" y="107" text-anchor="middle" fill="#444" font-size="10">CONDENSER</text>
+
+            <!-- Reflux Split -->
+            <line x1="440" y1="95" x2="440" y2="144" stroke="#222" stroke-width="1.8"/>
+            <polyline points="440,132 358,132 358,84 334,84" fill="none" stroke="#222" stroke-width="1.6" marker-end="url(#arr)"/>
+            <text id="svgReflux" x="392" y="124" text-anchor="middle" fill="#0b2e8a" font-size="10" font-weight="bold">R = 1.00</text>
+
+            <!-- 4 Receiver Tanks (JSN-SR04T ultrasonic level) -->
+            <line x1="440" y1="144" x2="532" y2="144" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+            <text x="630" y="116" text-anchor="middle" fill="#111" font-size="11" font-weight="bold">RECEIVER TANKS T-401..404</text>
+            <g>
+              <rect x="540" y="126" width="38" height="86" rx="4" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+              <rect id="tk1" x="542" y="168" width="34" height="42" fill="#cfe3f7"/>
+              <rect x="586" y="126" width="38" height="86" rx="4" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+              <rect id="tk2" x="588" y="168" width="34" height="42" fill="#cfe3f7"/>
+              <rect x="632" y="126" width="38" height="86" rx="4" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+              <rect id="tk3" x="634" y="168" width="34" height="42" fill="#cfe3f7"/>
+              <rect x="678" y="126" width="38" height="86" rx="4" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+              <rect id="tk4" x="680" y="168" width="34" height="42" fill="#cfe3f7"/>
+            </g>
+            <text id="svgTankLvl" x="628" y="228" text-anchor="middle" fill="#0b2e8a" font-size="11" font-weight="bold">LI-401: -- %</text>
+
+            <!-- Distillate Soft-Sensor Callout (plain DCS data block) -->
+            <rect x="540" y="242" width="176" height="46" fill="#f8f9fa" stroke="#7c828a" stroke-width="1"/>
+            <text x="548" y="257" fill="#444" font-size="10" font-weight="bold">DISTILLATE (SOFT-SENSOR)</text>
+            <text id="svgXD" x="548" y="272" fill="#0b2e8a" font-size="12" font-weight="bold">x_D: -- wt% MeOH</text>
+            <text id="svgXDCqr" x="548" y="284" fill="#525860" font-size="10">80% CQR: [-- , --] · SP 80.0%</text>
+
+            <!-- Thermosiphon Reboiler -->
+            <polyline points="285,352 285,382 425,382 425,348" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+            <polyline points="425,308 425,292 334,292" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+            <rect x="392" y="308" width="76" height="40" fill="#f2f3f5" stroke="#222" stroke-width="1.5"/>
+            <text x="430" y="325" text-anchor="middle" fill="#111" font-size="10" font-weight="bold">REBOILER</text>
+            <text id="svgDuty" x="430" y="340" text-anchor="middle" fill="#0b2e8a" font-size="10" font-weight="bold">-- kW Oil</text>
+
+            <!-- Bottoms Output & Soft-Sensor -->
+            <line x1="468" y1="334" x2="538" y2="334" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+            <rect x="540" y="306" width="176" height="58" fill="#f8f9fa" stroke="#7c828a" stroke-width="1"/>
+            <text x="548" y="321" fill="#444" font-size="10" font-weight="bold">BOTTOMS (SOFT-SENSOR)</text>
+            <text id="svgBotTemp" x="548" y="335" fill="#0b2e8a" font-size="11" font-weight="bold">TI-402: -- °C</text>
+            <text id="svgXB" x="548" y="349" fill="#0b2e8a" font-size="11" font-weight="bold">x_B Loss: -- wt% MeOH</text>
+            <text id="svgXBCqr" x="548" y="360" fill="#525860" font-size="10">Limit: &lt; 2.0 wt%</text>
+          </svg>
+        </div>
+
+        <!-- RIGHT: ISA-101 MOVING-POINTER ANALOG BARS + COMPACT SENSOR TABLE -->
+        <div>
+          <div class="section-head">
+            <span>KEY PROCESS INDICATORS (NORMAL BAND &amp; ALARM LIMITS)</span>
+          </div>
+          <div class="indicators-wrap">
+            <svg id="analogBars" viewBox="0 0 430 165" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+
+          <div class="advisory-strip">
+            <strong>OPERATOR ADVISORY:</strong> <span id="advisoryText">Waiting for lookback window...</span>
+          </div>
+
+          <div class="section-head">
+            <span>FIELD INSTRUMENTATION (ESP32 · column4/#)</span>
+            <span id="truthHeader" style="font-weight:400;"></span>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Tag / Sensor</th><th class="num">Raw</th><th class="num">Filtered</th><th class="num">Rej</th><th>Status</th></tr>
+            </thead>
+            <tbody id="sensorTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BOTTOM: CLEAN WHITE DCS TREND STRIPS + EVENT LIST -->
+      <div class="bottom-workspace">
+        <div>
+          <div class="section-head">
+            <span>Soft-Sensor Distillate Purity x_D (wt% MeOH)</span>
+            <span style="font-weight:400;">Blue = Pred · Band = 80% CQR · Dashed = 80% Spec</span>
+          </div>
+          <canvas id="chartXD" class="trend" width="480" height="155"></canvas>
+        </div>
+        <div>
+          <div class="section-head">
+            <span>Dome Temperature TI-401 (°C)</span>
+            <span style="font-weight:400;">Dashed = Target Operating Band</span>
+          </div>
+          <canvas id="chartTemp" class="trend" width="480" height="155"></canvas>
+        </div>
+        <div>
+          <div class="section-head"><span>Alarm &amp; Event Journal</span></div>
+          <div id="eventLog" class="log-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: 3-TIER VALIDATION & BENCHMARKS ==================== -->
+  <div id="tab-exp" class="hidden">
+    <div id="expContent" class="exp-grid">
+      <div class="exp-block exp-full">Loading verified experiment artifacts...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let activeColumn = 4;
+
+function selectColumn(num) {
+  activeColumn = num;
+  for (let i = 1; i <= 7; i++) {
+    const b = document.getElementById('col' + i);
+    b.classList.toggle('active', i === num);
+  }
+  const isCol4 = (num === 4);
+  document.getElementById('standbyNotice').classList.toggle('hidden', isCol4);
+  document.getElementById('col4Content').classList.toggle('hidden', !isCol4);
+  if (!isCol4) {
+    document.getElementById('standbyTitle').textContent = `Column ${num} — Standby / Not Instrumented`;
+  }
+}
+
+function switchTab(tab) {
+  document.getElementById('tab-live').classList.toggle('hidden', tab !== 'live');
+  document.getElementById('tab-exp').classList.toggle('hidden', tab !== 'exp');
+  document.getElementById('tabLiveBtn').classList.toggle('active', tab === 'live');
+  document.getElementById('tabExpBtn').classList.toggle('active', tab === 'exp');
+  if (tab === 'exp') loadExperiments();
+}
+
+async function sendCtrl(action, value = null) {
+  await fetch('/api/control', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, value })
+  });
+  pollState();
+}
+
+function renderColumnZones(axialT) {
+  const g = document.getElementById('columnZones');
+  g.innerHTML = '';
+  const yStart = 58, zoneH = 26.2;
+  axialT.forEach((t, i) => {
+    const y = yStart + i * zoneH;
+    // Subtle neutral grayscale shading (darker = hotter) per ISA-101
+    const frac = Math.max(0, Math.min(1, (t - 68) / 38));
+    const shade = Math.round(244 - frac * 48);
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', '242');
+    rect.setAttribute('y', y.toFixed(1));
+    rect.setAttribute('width', '86');
+    rect.setAttribute('height', (zoneH - 1.5).toFixed(1));
+    rect.setAttribute('fill', `rgb(${shade},${shade},${shade})`);
+    rect.setAttribute('stroke', '#b5bcc4');
+    rect.setAttribute('stroke-width', '0.7');
+    g.appendChild(rect);
+
+    const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    lbl.setAttribute('x', '285');
+    lbl.setAttribute('y', (y + 16).toFixed(1));
+    lbl.setAttribute('text-anchor', 'middle');
+    lbl.setAttribute('fill', '#111418');
+    lbl.setAttribute('font-size', '10');
+    lbl.setAttribute('font-family', 'Consolas, monospace');
+    lbl.textContent = `Z${String(i+1).padStart(2,'0')}  ${t.toFixed(1)}°C`;
+    g.appendChild(lbl);
+  });
+}
+
+function renderAnalogBars(items) {
+  // ISA-101 vertical moving-pointer analog indicators (white track, light-blue normal band, dark pointer)
+  const svg = document.getElementById('analogBars');
+  svg.innerHTML = '';
+  const barTop = 14, barH = 104, barW = 14;
+  const colW = 430 / items.length;
+
+  items.forEach((it, idx) => {
+    const cx = colW * idx + colW / 2;
+    const x = cx - barW / 2;
+    const clampFrac = v => Math.max(0, Math.min(1, (v - it.min) / (it.max - it.min)));
+    const yOf = v => barTop + (1 - clampFrac(v)) * barH;
+
+    // Background track
+    const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    bg.setAttribute('x', x); bg.setAttribute('y', barTop);
+    bg.setAttribute('width', barW); bg.setAttribute('height', barH);
+    bg.setAttribute('fill', '#ffffff'); bg.setAttribute('stroke', '#555'); bg.setAttribute('stroke-width', '1');
+    svg.appendChild(bg);
+
+    // Normal operating band (light blue)
+    const yHi = yOf(it.normHi), yLo = yOf(it.normLo);
+    const band = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    band.setAttribute('x', x + 1); band.setAttribute('y', yHi);
+    band.setAttribute('width', barW - 2); band.setAttribute('height', Math.max(2, yLo - yHi));
+    band.setAttribute('fill', '#cfe3f7');
+    svg.appendChild(band);
+
+    // Alarm highlight ONLY if out of bounds
+    const inAlarm = it.val < it.almLo || it.val > it.almHi;
+    const py = yOf(it.val);
+    if (inAlarm) {
+      const almRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      almRect.setAttribute('x', x + 1); almRect.setAttribute('y', Math.max(barTop, py - 4));
+      almRect.setAttribute('width', barW - 2); almRect.setAttribute('height', 8);
+      almRect.setAttribute('fill', '#d92d20');
+      svg.appendChild(almRect);
+    }
+
+    // Moving pointer triangle (left side)
+    const tri = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    tri.setAttribute('points', `${x - 10},${py - 5} ${x - 1},${py} ${x - 10},${py + 5}`);
+    tri.setAttribute('fill', inAlarm ? '#d92d20' : '#4b5563');
+    tri.setAttribute('stroke', '#111'); tri.setAttribute('stroke-width', '0.7');
+    svg.appendChild(tri);
+
+    // Numeric value
+    const valTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    valTxt.setAttribute('x', cx); valTxt.setAttribute('y', barTop + barH + 17);
+    valTxt.setAttribute('text-anchor', 'middle');
+    valTxt.setAttribute('fill', inAlarm ? '#d92d20' : '#0b2e8a');
+    valTxt.setAttribute('font-size', '11'); valTxt.setAttribute('font-weight', 'bold');
+    valTxt.setAttribute('font-family', 'Consolas, monospace');
+    valTxt.textContent = it.fmt(it.val);
+    svg.appendChild(valTxt);
+
+    // Label
+    const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    lbl.setAttribute('x', cx); lbl.setAttribute('y', barTop + barH + 32);
+    lbl.setAttribute('text-anchor', 'middle');
+    lbl.setAttribute('fill', '#333'); lbl.setAttribute('font-size', '10');
+    lbl.textContent = it.label;
+    svg.appendChild(lbl);
+  });
+}
+
+function drawDCSTrend(canvasId, pts, getY, getLo, getHi, refLines, unit) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  if (pts.length < 2) return;
+
+  let vals = [...refLines];
+  pts.forEach(p => {
+    const v = getY(p); if (v !== null && v !== undefined) vals.push(v);
+    if (getLo) { const lo = getLo(p); if (lo !== null) vals.push(lo); }
+    if (getHi) { const hi = getHi(p); if (hi !== null) vals.push(hi); }
+  });
+  const yMin = Math.min(...vals) - 0.6;
+  const yMax = Math.max(...vals) + 0.6;
+  const padL = 44, padR = 10, padT = 10, padB = 18;
+  const xOf = i => padL + (i / (pts.length - 1)) * (W - padL - padR);
+  const yOf = v => padT + (1 - (v - yMin) / Math.max(yMax - yMin, 0.1)) * (H - padT - padB);
+
+  // Crisp DCS grid
+  ctx.strokeStyle = '#d5d9df'; ctx.lineWidth = 1;
+  [yMin, (yMin + yMax) / 2, yMax].forEach(v => {
+    const y = yOf(v);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = '#333'; ctx.font = '10px Consolas, monospace';
+    ctx.fillText(v.toFixed(1) + unit, 3, y + 3);
+  });
+
+  // Dashed spec/limit lines
+  ctx.strokeStyle = '#4b5563'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+  refLines.forEach(rv => {
+    const y = yOf(rv);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // Optional subtle gray-blue 80% CQR band
+  if (getLo && getHi) {
+    ctx.fillStyle = 'rgba(11, 46, 138, 0.12)';
+    ctx.beginPath();
+    pts.forEach((p, i) => { const y = yOf(getHi(p)); i === 0 ? ctx.moveTo(xOf(i), y) : ctx.lineTo(xOf(i), y); });
+    for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(xOf(i), yOf(getLo(pts[i])));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Solid dark-blue process curve
+  ctx.strokeStyle = '#0b2e8a'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const v = getY(p);
+    if (v === null || v === undefined) return;
+    i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v));
+  });
+  ctx.stroke();
+}
+
+async function pollState() {
+  try {
+    const res = await fetch('/api/state');
+    const d = await res.json();
+
+    const strip = document.getElementById('statusStrip');
+    strip.className = `strip ${d.status}`;
+    const glyph = document.getElementById('almGlyph');
+    glyph.className = `alm-glyph ${d.status}`;
+    glyph.textContent = d.status === 'ADVISORY' ? 'NORMAL' : d.status;
+    document.getElementById('bannerText').textContent = `Column 4 · ${d.reason}`;
+    document.getElementById('clockTag').textContent = `${d.timestamp} (${d.source_note})`;
+
+    document.getElementById('modeSelect').value = d.mode;
+    document.getElementById('btnKalman').classList.toggle('on', d.kalman_enabled);
+    document.getElementById('btnKalman').textContent = `Kalman: ${d.kalman_enabled ? 'ON' : 'OFF'}`;
+    document.getElementById('btnNoise').classList.toggle('on', d.noise_enabled);
+    document.getElementById('btnNoise').textContent = `ESP32 Noise: ${d.noise_enabled ? 'ON' : 'OFF'}`;
+    document.getElementById('btnPause').textContent = d.paused ? 'Resume' : 'Pause';
+
+    const s = d.sensors;
+    document.getElementById('svgFeedFlow').textContent = `FI-401: ${s.feed_flow_lpm.toFixed(1)} L/min`;
+    document.getElementById('svgTopTemp').textContent = `TI-401: ${s.T_top_c.toFixed(1)} °C`;
+    document.getElementById('svgPress').textContent = `PI-401: ${s.pressure_psig.toFixed(2)} psig`;
+    document.getElementById('svgReflux').textContent = `R = ${s.reflux_ratio.toFixed(2)}`;
+    document.getElementById('svgDuty').textContent = `${s.reboiler_duty_kw.toFixed(0)} kW Oil`;
+    document.getElementById('svgBotTemp').textContent = `TI-402: ${s.T_bottom_c.toFixed(1)} °C`;
+    document.getElementById('svgTankLvl').textContent = `LI-401: ${s.tank_level_pct.toFixed(1)} %`;
+    document.getElementById('svgDomeAlarm').classList.toggle('hidden', d.status === 'ADVISORY');
+
+    const lvlFrac = Math.max(0.05, Math.min(0.95, s.tank_level_pct / 100));
+    ['tk1', 'tk2', 'tk3', 'tk4'].forEach((id, idx) => {
+      const f = Math.max(0.05, Math.min(0.95, lvlFrac + (idx - 1.5) * 0.04));
+      const h = 82 * f;
+      const el = document.getElementById(id);
+      el.setAttribute('y', (210 - h).toFixed(1));
+      el.setAttribute('height', h.toFixed(1));
+    });
+
+    const ss = d.soft_sensor;
+    renderColumnZones(ss.axial_T);
+    document.getElementById('modelLabel').textContent = ss.model_active || 'MESH-PINN Soft-Sensor';
+    document.getElementById('advisoryText').textContent = d.advisory;
+
+    const xdVal = ss.ready ? ss.x_D_wt : 80.0;
+    const xbVal = ss.ready ? ss.x_B_wt : 1.5;
+    if (ss.ready) {
+      document.getElementById('svgXD').textContent = `x_D: ${ss.x_D_wt.toFixed(2)} wt% MeOH`;
+      document.getElementById('svgXDCqr').textContent = `80% CQR [${ss.x_D_lo}, ${ss.x_D_hi}] · SP 80.0%`;
+      document.getElementById('svgXB').textContent = `x_B Loss: ${ss.x_B_wt.toFixed(2)} wt% MeOH`;
+      document.getElementById('truthHeader').textContent = d.truth ? `True x_D=${d.truth.x_D_wt.toFixed(2)}% / x_B=${d.truth.x_B_wt.toFixed(2)}%` : '';
+    }
+
+    renderAnalogBars([
+      { label: 'TI-401', val: s.T_top_c, min: 64, max: 84, normLo: 70, normHi: 78, almLo: 65, almHi: 82, fmt: v => v.toFixed(1) },
+      { label: 'PI-401', val: s.pressure_psig, min: 0, max: 4.5, normLo: 0.9, normHi: 2.0, almLo: 0.4, almHi: 3.2, fmt: v => v.toFixed(2) },
+      { label: 'LI-401', val: s.tank_level_pct, min: 0, max: 100, normLo: 30, normHi: 70, almLo: 10, almHi: 90, fmt: v => v.toFixed(0)+'%' },
+      { label: 'FI-401', val: s.feed_flow_lpm, min: 15, max: 40, normLo: 24, normHi: 32, almLo: 18, almHi: 38, fmt: v => v.toFixed(1) },
+      { label: 'x_D %',  val: xdVal, min: 70, max: 90, normLo: 78.5, normHi: 84, almLo: 75, almHi: 89, fmt: v => v.toFixed(1)+'%' },
+      { label: 'x_B %',  val: xbVal, min: 0, max: 5, normLo: 0, normHi: 2.0, almLo: -1, almHi: 2.5, fmt: v => v.toFixed(2)+'%' },
+    ]);
+
+    const rows = [
+      ['T_top_c', 'TI-401 Dome PT100 (°C)'],
+      ['T_bottom_c', 'TI-402 Bottoms PT100 (°C)'],
+      ['pressure_psig', 'PI-401 ADS1115 (psig)'],
+      ['tank_level_pct', 'LI-401 JSN-SR04T (%)'],
+      ['feed_flow_lpm', 'FI-401 YF-B10-S (L/min)'],
+    ];
+    document.getElementById('sensorTableBody').innerHTML = rows.map(([k, name]) => {
+      const h = d.health[k] || { raw: 0, filt: 0, rejected: 0, status: 'OK' };
+      const stCls = h.status === 'FAULT' ? 'st-fault' : (h.status === 'OK' ? 'st-ok' : 'st-warn');
+      return `<tr>
+        <td>${name}</td>
+        <td class="num">${h.raw.toFixed(2)}</td>
+        <td class="num pv">${h.filt.toFixed(2)}</td>
+        <td class="num">${h.rejected}</td>
+        <td class="${stCls}">${h.status}</td>
+      </tr>`;
+    }).join('');
+
+    const xdPts = d.history.filter(p => p.x_D !== null);
+    drawDCSTrend('chartXD', xdPts, p => p.x_D, p => p.x_D_lo, p => p.x_D_hi, [78.5, 80.0], '%');
+    drawDCSTrend('chartTemp', d.history, p => p.T_top, null, null, [70.0, 78.0], '°C');
+
+    document.getElementById('eventLog').innerHTML = d.events.map(e =>
+      `<div class="log-row log-${e.level}">[${e.time}] ${e.level}: ${e.msg}</div>`
+    ).join('');
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+let expLoaded = false;
+async function loadExperiments() {
+  if (expLoaded) return;
+  const res = await fetch('/api/experiments');
+  const data = await res.json();
+  expLoaded = true;
+
+  const comm = data.columna4_commissioning?.results || {};
+  const tumPinn = data.tum_mesh_pinn || {};
+  const tumReal = data.tum_real_plant?.scenarios || {};
+  const tepMs = data.tep_multistep_cqr?.multistep_test_metrics || {};
+  const tepCqr = data.tep_multistep_cqr?.conformal_interval_test_metrics_80pct || {};
+  const noise = data.esp32_noise?.results || {};
+  const faults = data.tep_20_faults?.per_fault || {};
+  const faultSum = data.tep_20_faults?.summary || {};
+
+  document.getElementById('expContent').innerHTML = `
+    <div class="exp-block">
+      <h3>Tier 1 — Columna 4 Sim-to-Sim Plant-Model Mismatch (Simulated Fouling + ESP32 Noise)</h3>
+      <table>
+        <thead><tr><th>Strategy (3h Fouled-Sim Adaptation)</th><th class="num">x_D MAE</th><th class="num">x_B MAE</th><th class="num">Axial T RMSE</th></tr></thead>
+        <tbody>
+          <tr><td>From-Scratch GRU (3h fouled-sim only)</td><td class="num">${comm.from_scratch_3h_only?.x_D_mae_wt_pct} wt%</td><td class="num">${comm.from_scratch_3h_only?.x_B_mae_wt_pct} wt%</td><td class="num">${comm.from_scratch_3h_only?.axial_T_rmse_c} °C</td></tr>
+          <tr><td>Zero-Shot MESH-PINN (blueprint ODE)</td><td class="num">${comm.zeroshot_mesh_pinn?.x_D_mae_wt_pct} wt%</td><td class="num">${comm.zeroshot_mesh_pinn?.x_B_mae_wt_pct} wt%</td><td class="num">${comm.zeroshot_mesh_pinn?.axial_T_rmse_c} °C</td></tr>
+          <tr><td class="bold-val">Adapted MESH-PINN (MESH + 3h)</td><td class="num bold-val">${comm.sim2real_adapted_mesh_pinn?.x_D_mae_wt_pct} wt%</td><td class="num bold-val">${comm.sim2real_adapted_mesh_pinn?.x_B_mae_wt_pct} wt%</td><td class="num bold-val">${comm.sim2real_adapted_mesh_pinn?.axial_T_rmse_c} °C</td></tr>
+        </tbody>
+      </table>
+      <div class="note-text">Simulated plant-model mismatch (18% fouling + 28 kW heat loss + ESP32 noise), not live Columna 4 measurements.</div>
+    </div>
+
+    <div class="exp-block">
+      <h3>Tier 3 — Real Physical Plant (TUM Straubing, Zenodo 17628963) Offline Validation</h3>
+      <table>
+        <thead><tr><th>Unseen Real Operating Points (OP002..005)</th><th class="num">Black-Box</th><th class="num">MESH-PINN</th><th class="num">Result</th></tr></thead>
+        <tbody>
+          <tr><td>Internal Axial Temps (15% Low-Data)</td><td class="num">${tumPinn.test1_axial_temperature_observer?.low_data_15pct?.blackbox_gru?.unseen_op_rmse_c} °C</td><td class="num bold-val">${tumPinn.test1_axial_temperature_observer?.low_data_15pct?.mesh_pinn_gru?.unseen_op_rmse_c} °C</td><td class="num bold-val">-9.4% (PINN wins)</td></tr>
+          <tr><td>Internal Axial Temps (100% Full-Data)</td><td class="num">${tumPinn.test1_axial_temperature_observer?.full_data_100pct?.blackbox_gru?.unseen_op_rmse_c} °C</td><td class="num bold-val">${tumPinn.test1_axial_temperature_observer?.full_data_100pct?.mesh_pinn_gru?.unseen_op_rmse_c} °C</td><td class="num bold-val">-25.5% (PINN wins)</td></tr>
+          <tr><td>Real Lab GC n-Butanol Purity (MAE)</td><td class="num bold-val">${tumPinn.test2_real_gc_composition_soft_sensor?.blackbox_mlp?.unseen_op_mae_wt_pct} wt%</td><td class="num">${tumPinn.test2_real_gc_composition_soft_sensor?.nrtl_mesh_pinn?.unseen_op_mae_wt_pct} wt%</td><td class="num">Black-Box wins MAE</td></tr>
+          <tr><td>Pooled Anomaly AUC (Scen A / Scen B)</td><td class="num" colspan="2">Scen A: ${tumReal['ScenarioA_SingleComponent_Water']?.anomaly_detection_metrics?.roc_auc} · Scen B: ${tumReal['ScenarioB_BinaryComponent_n-butanolwater']?.anomaly_detection_metrics?.roc_auc}</td><td class="num">Per-run: 0.75–0.94</td></tr>
+        </tbody>
+      </table>
+      <div class="note-text">Validates offline ML models on real plant data (does not validate ESP32 hardware). Pooled AUC drops on silent discrete valve faults.</div>
+    </div>
+
+    <div class="exp-block">
+      <h3>Tier 2 — TEP 10-Step Conformal Forecast (75 Held-Out Runs, Coverage ${(tepCqr.avg_all?.coverage*100).toFixed(2)}%)</h3>
+      <table>
+        <thead><tr><th>Model</th><th class="num">t+1 (3m)</th><th class="num">t+5 (15m)</th><th class="num">t+10 (30m)</th><th class="num">Avg All</th></tr></thead>
+        <tbody>
+          <tr><td>Persistence</td><td class="num">${tepMs.persistence?.['t+1']?.rmse_c} °C</td><td class="num">${tepMs.persistence?.['t+5']?.rmse_c} °C</td><td class="num">${tepMs.persistence?.['t+10']?.rmse_c} °C</td><td class="num">${tepMs.persistence?.avg_all?.rmse_c} °C</td></tr>
+          <tr><td>Lagged Ridge</td><td class="num">${tepMs.lagged_ridge?.['t+1']?.rmse_c} °C</td><td class="num">${tepMs.lagged_ridge?.['t+5']?.rmse_c} °C</td><td class="num">${tepMs.lagged_ridge?.['t+10']?.rmse_c} °C</td><td class="num">${tepMs.lagged_ridge?.avg_all?.rmse_c} °C</td></tr>
+          <tr><td class="bold-val">Seq2Seq Quantile GRU (q50)</td><td class="num bold-val">${tepMs.seq2seq_qgru_median?.['t+1']?.rmse_c} °C</td><td class="num bold-val">${tepMs.seq2seq_qgru_median?.['t+5']?.rmse_c} °C</td><td class="num bold-val">${tepMs.seq2seq_qgru_median?.['t+10']?.rmse_c} °C</td><td class="num bold-val">${tepMs.seq2seq_qgru_median?.avg_all?.rmse_c} °C</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="exp-block">
+      <h3>ESP32 Hardware Noise &amp; Kalman+MAD Conditioning (planta_destilacion.db + Datasheets)</h3>
+      <table>
+        <thead><tr><th>Telemetry Stream</th><th class="num">t+1 RMSE</th><th class="num">t+10 RMSE</th><th class="num">False Alarm Rate</th></tr></thead>
+        <tbody>
+          <tr><td>Clean TEP Reference</td><td class="num">${noise.clean_tep?.['t+1_rmse_c']} °C</td><td class="num">${noise.clean_tep?.['t+10_rmse_c']} °C</td><td class="num">${(noise.clean_tep?.false_alarm_rate*100).toFixed(2)}%</td></tr>
+          <tr><td>Raw Noisy ESP32 (incl. JSN-SR04T dropouts)</td><td class="num st-fault">${noise.raw_noisy_esp32?.['t+1_rmse_c']} °C</td><td class="num">${noise.raw_noisy_esp32?.['t+10_rmse_c']} °C</td><td class="num st-fault">${(noise.raw_noisy_esp32?.false_alarm_rate*100).toFixed(1)}%</td></tr>
+          <tr><td class="bold-val">Kalman + MAD Conditioned Stream</td><td class="num bold-val">${noise.conditioned_kalman_mad?.['t+1_rmse_c']} °C</td><td class="num bold-val">${noise.conditioned_kalman_mad?.['t+10_rmse_c']} °C</td><td class="num bold-val">${(noise.conditioned_kalman_mad?.false_alarm_rate*100).toFixed(1)}%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="exp-block exp-full">
+      <h3>Tier 2 — TEP 20-Mode EWMA + CUSUM Fault Detection (All-20 Mean FDR: ${(faultSum.avg_fault_detection_rate*100).toFixed(1)}% · Pre-Onset FAR: ${(faultSum.avg_false_alarm_rate*100).toFixed(2)}%)</h3>
+      <table>
+        <thead><tr><th>Fault</th><th>Description</th><th class="num">FAR</th><th class="num">FDR</th><th class="num">Mean Delay</th></tr></thead>
+        <tbody>
+          ${Object.entries(faults).map(([k, v]) => `<tr>
+            <td><strong>${k}</strong></td>
+            <td>${v.description}</td>
+            <td class="num">${(v.false_alarm_rate*100).toFixed(2)}%</td>
+            <td class="num ${v.fault_detection_rate >= 0.85 ? 'bold-val' : ''}">${(v.fault_detection_rate*100).toFixed(1)}%</td>
+            <td class="num">${v.mean_delay_minutes !== null ? v.mean_delay_minutes + ' min' : 'N/A'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+pollState();
+setInterval(pollState, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "dataset": "TUM Campus Straubing Scenario B (Real n-Butanol/Water Continuous Distillation)",
+  "split": "Train on OP001, OP006, OP007 -> Test on UNSEEN OP002, OP003, OP004, OP005",
+  "elapsed_seconds": 87.64,
+  "test1_axial_temperature_observer": {
+    "low_data_15pct": {
+      "blackbox_gru": {
+        "unseen_op_mae_c": 2.8408,
+        "unseen_op_rmse_c": 7.9316,
+        "monotonicity_violation_rate": 0.2496
+      },
+      "mesh_pinn_gru": {
+        "unseen_op_mae_c": 2.8467,
+        "unseen_op_rmse_c": 7.1904,
+        "monotonicity_violation_rate": 0.2497
+      }
+    },
+    "full_data_100pct": {
+      "blackbox_gru": {
+        "unseen_op_mae_c": 3.6636,
+        "unseen_op_rmse_c": 8.8306,
+        "monotonicity_violation_rate": 0.2628
+      },
+      "mesh_pinn_gru": {
+        "unseen_op_mae_c": 2.5149,
+        "unseen_op_rmse_c": 6.5769,
+        "monotonicity_violation_rate": 0.2493
+      }
+    }
+  },
+  "test2_real_gc_composition_soft_sensor": {
+    "train_gc_points": 18,
+    "unseen_op_gc_points": 24,
+    "blackbox_mlp": {
+      "unseen_op_mae_wt_pct": 4.3854,
+      "unseen_op_rmse_wt_pct": 9.3173,
+      "unseen_op_nrtl_vle_residual": 0.10868
+    },
+    "nrtl_mesh_pinn": {
+      "unseen_op_mae_wt_pct": 4.6513,
+      "unseen_op_rmse_wt_pct": 9.8589,
+      "unseen_op_nrtl_vle_residual": 0.00306
+    }
+  }
+}

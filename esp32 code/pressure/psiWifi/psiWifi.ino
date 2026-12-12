@@ -2,6 +2,7 @@
 #include <Adafruit_ADS1X15.h>
 #include <WiFi.h>
 #include <PubSubClient.h>
+#include "../../secrets.h" // Copy esp32 code/secrets.h.example -> secrets.h
 
 // ================= Pressure sensor (ADS1115) =================
 Adafruit_ADS1115 ads;
@@ -26,9 +27,10 @@ long duration;
 float distance;
 
 // ================= WiFi / MQTT =================
-const char* ssid        = "INFINITUMB2AF";
-const char* password    = "CXfNUK9ekh";
-const char* mqtt_server = "192.168.1.176"; // your computer's local IP
+const char* ssid        = WIFI_SSID;
+const char* password    = WIFI_PASSWORD;
+const char* mqtt_server = MQTT_BROKER_IP;
+const int   mqtt_port   = MQTT_BROKER_PORT;
 
 WiFiClient espClient;
 PubSubClient client(espClient);
@@ -49,7 +51,7 @@ void setup_wifi() {
 void reconnect() {
   while (!client.connected()) {
     Serial.print("Attempting MQTT connection...");
-    if (client.connect("ESP32_Level_Node")) {
+    if (client.connect("ESP32_Pressure_Level_Node")) {
       Serial.println("connected");
     } else {
       Serial.print("failed, rc=");
@@ -85,7 +87,7 @@ void setup() {
   pinMode(echoPin, INPUT);
 
   setup_wifi();
-  client.setServer(mqtt_server, 1883);
+  client.setServer(mqtt_server, mqtt_port);
 
   Serial.println("Pressure + distance node starting...");
   delay(500);
@@ -115,7 +117,7 @@ void loop() {
 
     char distPayload[16];
     dtostrf(distance, 6, 2, distPayload); // safer than String() for floats
-    client.publish("Tank1/tank_level", distPayload);
+    client.publish("column4/level", distPayload);
   }
 
   // ---------- Pressure ----------
@@ -129,7 +131,7 @@ void loop() {
 
   char psiPayload[16];
   dtostrf(psi, 6, 2, psiPayload);
-  client.publish("Tank1/pressure", psiPayload);
+  client.publish("column4/pressure", psiPayload);
 
   // Non-blocking wait so client.loop() stays alive
   unsigned long start = millis();

@@ -1,11 +1,13 @@
 #include <WiFi.h>
 #include <PubSubClient.h>
 #include <Adafruit_MAX31865.h>
+#include "../secrets.h" // Copy esp32 code/secrets.h.example -> secrets.h
 
-// --- Configuración de Red e IP Local de tu Computadora ---
-const char* ssid        = "Starlink";
-const char* password    = "Diminombre04";
-const char* mqtt_server = "192.168.1.176"; 
+// --- Configuración de Red e IP Local ---
+const char* ssid        = WIFI_SSID;
+const char* password    = WIFI_PASSWORD;
+const char* mqtt_server = MQTT_BROKER_IP;
+const int   mqtt_port   = MQTT_BROKER_PORT;
 
 WiFiClient espClient;
 PubSubClient client(espClient);
@@ -57,7 +59,7 @@ void reconnect() {
 void setup() {
   Serial.begin(115200);
   setup_wifi();
-  client.setServer(mqtt_server, 1883);
+  client.setServer(mqtt_server, mqtt_port);
 
   // Inicialización del hardware para 3 hilos industriales
   thermo.begin(MAX31865_3WIRE);
@@ -86,7 +88,7 @@ void loop() {
       thermo.clearFault();
       
       // Enviamos un código de falla estándar de la industria para alertar al backend
-      client.publish("columna4/temperatura", "-999.00"); 
+      client.publish("column4/temperature", "-999.00"); 
     } else {
       // 2. Imprimir en consola local para monitoreo en tiempo real
       Serial.print("Lectura Columna 4: ");
@@ -97,8 +99,8 @@ void loop() {
       char payload[16];
       dtostrf(temp, 6, 2, payload);
 
-      // 4. Publicar el dato plano de forma limpia
-      client.publish("columna4/temperatura", payload);
+      // 4. Publicar el dato plano usando el esquema unificado de tópicos
+      client.publish("column4/temperature", payload);
     }
   }
 }

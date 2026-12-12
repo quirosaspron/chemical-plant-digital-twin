@@ -6,6 +6,8 @@ __pycache__/
 
 # Large/local datasets
 TEP data/
+TEP/stripper_faulty_test.csv
+data/
 *.RData
 *.rds
 *.mat
@@ -20,16 +22,14 @@ TEP data/
 # Generated files
 *.log
 
-<<<<<<< HEAD
-# Downloaded reference papers
-papers/
-=======
 # Downloaded reference papers; keep only the bibliography in Git
 papers/
 !papers/
 papers/*
 !papers/references.md
->>>>>>> b36d4d01d11d7c4aa415fdfde0f7d3ab7adee38e
+
+# Local ESP32 WiFi/MQTT credentials (copy from secrets.h.example)
+secrets.h
 
 # Some whatsapp photos on mixtures used in the plant
 mezclas/

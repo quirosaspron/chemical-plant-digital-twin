@@ -1,0 +1,47 @@
+{
+  "empirical_esp32_db": {
+    "found": true,
+    "path": "C:\\Users\\mateo\\Documents\\chemical-plant-digital-twin\\esp32 code\\planta_destilacion.db",
+    "total_rows": 346,
+    "topics": {
+      "column4/feed/flow": {
+        "count": 31,
+        "zero_dropout_rate": 0.4194,
+        "nonzero_mean": 14.443,
+        "nonzero_std": 9.09,
+        "robust_step_jitter": 6.138
+      },
+      "Tank1/tank_level": {
+        "count": 315,
+        "zero_dropout_rate": 0.7397,
+        "nonzero_mean": 757.303,
+        "nonzero_std": 303.033,
+        "robust_step_jitter": 1.023
+      }
+    }
+  },
+  "runs_evaluated": 20,
+  "noise_profile": {
+    "pt100_max31865": "sigma=0.12 C + 0.03125 C 15-bit quantization",
+    "ads1115_pressure": "sigma=3.5 kPa supply/EMI ripple",
+    "jsn_sr04t_level": "sigma=0.8 cm + 3% multipath spikes + 12% 0.0 echo dropouts",
+    "yf_b10_s_flow": "sigma=0.45 L/min pulse quantization"
+  },
+  "results": {
+    "clean_tep": {
+      "t+1_rmse_c": 0.03099,
+      "t+10_rmse_c": 0.06793,
+      "false_alarm_rate": 0.0021
+    },
+    "raw_noisy_esp32": {
+      "t+1_rmse_c": 0.14407,
+      "t+10_rmse_c": 0.09827,
+      "false_alarm_rate": 0.963
+    },
+    "conditioned_kalman_mad": {
+      "t+1_rmse_c": 0.07924,
+      "t+10_rmse_c": 0.08038,
+      "false_alarm_rate": 0.181
+    }
+  }
+}
