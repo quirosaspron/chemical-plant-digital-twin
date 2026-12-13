@@ -4,6 +4,17 @@ A commissioning-ready Industrial IoT (IIoT) + Machine Learning digital twin arch
 
 > **Safety & Scope Notice:** All controller outputs are strictly **advisory** and gated by hard process/sensor safety interlocks. Because Columna 4 is currently closed, **no live plant deployment has occurred yet** — see the Validation Scope Matrix below for exactly what each experiment validates and does *not* validate.
 
+
+## Project photos and operator interface
+
+| Distillation plant | Sensor electronics assembly |
+| :---: | :---: |
+| <img src="assets/plant-overview.jpg" alt="Elevated view of the plant and distillation equipment" width="420"> | <img src="assets/esp32-assembly.jpg" alt="Soldering electronics for the distillation plant project" width="420"> |
+
+![Columna 4 operator dashboard showing the distillation process and instrumentation](assets/hmi-screenshot.jpg)
+
+*Columna 4 operator interface. The screenshot shows the dashboard layout during development.*
+
 ---
 
 ## Validation Scope Matrix (What Each Tier Does & Does Not Prove)
